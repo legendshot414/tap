@@ -371,11 +371,12 @@ class FakeEntityImpl<T : Entity> internal constructor(
         val deltaZ = from.z delta to.z
         val moveDelta = Vector(deltaX / 4096.0, deltaY / 4096.0, deltaZ / 4096.0)
 
-        val result = if (updateTeleport
-            || from.world !== to.world
-            || deltaX < -32768L || deltaX > 32767L
-            || deltaY < -32768L || deltaY > 32767L
-            || deltaZ < -32768L || deltaZ > 32767L
+        val result = if (true
+//            updateTeleport
+//            || from.world !== to.world
+//            || deltaX < -32768L || deltaX > 32767L
+//            || deltaY < -32768L || deltaY > 32767L
+//            || deltaZ < -32768L || deltaZ > 32767L
         ) { // Teleport
             updateTeleport = false
             deltaLocation.set(to)
