@@ -109,7 +109,7 @@ class NMSFakeSupport : FakeSupport {
     }
 
     /* Modified */
-    override fun createSpawnPacket(entity: Entity): Array<NMSPacketContainer> {
+    override fun createSpawnPacket(entity: Entity): Array<NMSPacketContainer> { //Fake Entity를 클라이언트에 나타나게하는 스폰 패킷을 만드는 매소드
         val packets = arrayListOf<NMSPacketContainer>()
         entity as CraftEntity
         if (entity is Player) {

@@ -40,6 +40,9 @@ fun Float.toProtocolDegrees(): Int {
 interface PacketSupport {
     companion object : PacketSupport by LibraryLoader.loadNMS(PacketSupport::class.java)
 
+    val preferredMoveStrategy: MoveStrategy
+        get() = MoveStrategy.RELATIVE
+
     fun entityMetadata(entity: Entity): PacketContainer
 
     fun entityEquipment(entityId: Int, equipments: Map<EquipmentSlot, ItemStack>): PacketContainer

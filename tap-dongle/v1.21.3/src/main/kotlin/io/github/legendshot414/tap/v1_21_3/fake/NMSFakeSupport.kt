@@ -102,6 +102,12 @@ class NMSFakeSupport : FakeSupport {
         }
     }
 
+    /**
+     * 탑승할 객체로부터 탑승자의 상대적 y좌표를 얻는 함수입니다.
+     *
+     * @param entity 탑승할 객체
+     * @return 탑승자의 상대적 y좌표
+     * */
     override fun getMountedYOffset(entity: Entity): Double {
         entity as CraftEntity
 
@@ -116,6 +122,11 @@ class NMSFakeSupport : FakeSupport {
     }
 
     /* Modified */
+    /**
+     * 서버의 플레이어들에게 보낼 객체 생성 패킷을 생성합니다.
+     * @param entity 객체를 입력합니다
+     * @return 생성된 객체 스폰 패킷
+     * */
     override fun createSpawnPacket(entity: Entity): Array<NMSPacketContainer> {
         val packets = arrayListOf<NMSPacketContainer>()
         entity as CraftEntity
@@ -166,7 +177,13 @@ class NMSFakeSupport : FakeSupport {
 
         return entity.bukkitEntity as Item
     }
-
+/**
+ * 서버 안 플레이어들에게 보낼 플레이어 객체를 생성합니다.
+ * @param name 소환할 플레이어 이름
+ * @param profileProperties 프로파일 속성값
+ * @param skinParts 보이게 할 스킨 부분
+ * @param uniqueId 고유 식별자
+ * */
     override fun createPlayerEntity(
         name: String,
         profileProperties: Set<ProfileProperty>,

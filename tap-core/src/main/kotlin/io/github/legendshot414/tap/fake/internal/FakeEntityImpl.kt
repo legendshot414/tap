@@ -27,6 +27,7 @@ import io.github.legendshot414.tap.protocol.PacketSupport
 import io.github.legendshot414.tap.protocol.sendPacket
 import io.github.legendshot414.tap.ref.getValue
 import io.github.legendshot414.tap.ref.weaky
+import io.github.legendshot414.tap.protocol.MoveStrategy
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.entity.Entity
@@ -371,12 +372,18 @@ class FakeEntityImpl<T : Entity> internal constructor(
         val deltaZ = from.z delta to.z
         val moveDelta = Vector(deltaX / 4096.0, deltaY / 4096.0, deltaZ / 4096.0)
 
-        val result = if (true
-//            updateTeleport
-//            || from.world !== to.world
-//            || deltaX < -32768L || deltaX > 32767L
-//            || deltaY < -32768L || deltaY > 32767L
-//            || deltaZ < -32768L || deltaZ > 32767L
+        val forcedTeleport = updateTeleport
+                || from.world !== to.world
+                || deltaX < -32768L || deltaX > 32767L
+                || deltaY < -32768L || deltaY > 32767L
+                || deltaZ < -32768L || deltaZ > 32767L
+        val useTeleport = forcedTeleport || when (PacketSupport.preferredMoveStrategy) {
+            MoveStrategy.RELATIVE -> false
+            MoveStrategy.ABSOLUTE_TELEPORT -> true
+            MoveStrategy.NT_TECH -> true
+        }
+
+        val result = if (useTeleport
         ) { // Teleport
             updateTeleport = false
             deltaLocation.set(to)

@@ -38,7 +38,12 @@ import java.util.*
 import net.minecraft.world.entity.EquipmentSlot as NMSEquipmentSlot
 
 class NMSPacketSupport : PacketSupport {
+    override val preferredMoveStrategy: MoveStrategy = MoveStrategy.RELATIVE
+
     companion object {
+        /**
+         * 라이브러리의 슬롯을 내부 슬롯으로 매핑해줍니다
+         * */
         private fun EquipmentSlot.toNMS(): NMSEquipmentSlot {
             return when (this) {
                 EquipmentSlot.HAND -> NMSEquipmentSlot.MAINHAND
@@ -71,6 +76,17 @@ class NMSPacketSupport : PacketSupport {
         return NMSPacketContainer(packet)
     }
 
+    /**
+     * 객체를 지정 좌표로 이동시키는 메소드 입니다.
+     * @param entityId 엔티티 ID
+     * @param x 이동시킬 X 좌표
+     * @param y 이동시킬 Y 좌표
+     * @param z 이동시킬 Z 좌표
+     * @param yaw 좌우 회전각
+     * @param pitch 상하 회전각
+     * @param onGround 지면에 있는지 여부
+     * @return 엔티티 텔레포트 패킷
+     */
     override fun entityTeleport(
         entityId: Int,
         x: Double,
@@ -87,7 +103,7 @@ class NMSPacketSupport : PacketSupport {
             pitch
         )
 
-        val packet = ClientboundTeleportEntityPacket(entityId, change, emptySet(), onGround)
+        val packet = ClientboundEntityPositionSyncPacket(entityId, change, onGround)
         return NMSPacketContainer(packet)
     }
 
@@ -134,6 +150,12 @@ class NMSPacketSupport : PacketSupport {
         )
     }
 
+    /**
+     * 객체의 고개를 회전시킵니다
+     * @param entityId 엔티티 ID
+     * @param yaw 좌우 회전각
+     * @return 객체 고개 회전 패킷
+     * */
     override fun entityHeadLook(entityId: Int, yaw: Float): NMSPacketContainer {
         val byteBuf = FriendlyByteBuf(Unpooled.buffer())
         byteBuf.writeVarInt(entityId)
@@ -148,6 +170,12 @@ class NMSPacketSupport : PacketSupport {
         return NMSPacketContainer(packet)
     }
 
+    /**
+     * 이벤트 패킷을 생성합니다
+     * @param entityId 엔티티 ID
+     * @param data 이벤트 데이터
+     * @return 이벤트 패킷
+     * */
     override fun entityStatus(
         entityId: Int,
         data: Byte
@@ -161,6 +189,12 @@ class NMSPacketSupport : PacketSupport {
         return NMSPacketContainer(packet)
     }
 
+    /**
+     * 엔티티의 애니메이션을 재생시키는 패킷을 만듭니다
+     * @param entityId 엔티티 ID
+     * @param action 재생시킬 애니메이션(피격, 사망 ...)
+     * @return 애니메이션 패킷
+     * */
     override fun entityAnimation(
         entityId: Int,
         action: Int
@@ -173,6 +207,12 @@ class NMSPacketSupport : PacketSupport {
         return NMSPacketContainer(ClientboundAnimatePacket.STREAM_CODEC.decode(byteBuf))
     }
 
+    /**
+     * 엔티티가 피격당할 때 피격 방향 표시하는 애니메이션 패킷을 만듭니다.
+     * @param entityId 엔티티 ID
+     * @param yaw 좌우 회전각
+     * @return 피격 애니메이션 패킷
+     * */
     override fun hurtAnimation(entityId: Int, yaw: Float): PacketContainer {
         val byteBuf = FriendlyByteBuf(Unpooled.buffer())
 
@@ -183,6 +223,12 @@ class NMSPacketSupport : PacketSupport {
         return NMSPacketContainer(packet)
     }
 
+    /**
+     * 어떤 엔티티에 어떤 엔티티가 탑승했는지 클라이언트에 보내는 패킷을 만듭니다.
+     * @param entityId 엔티티 ID
+     * @param mountEntityIds 탑승한 엔티티 ID
+     * @return 탑승한 엔티티 목록 패킷
+     * */
     override fun mount(
         entityId: Int,
         mountEntityIds: IntArray
